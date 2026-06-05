@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavach — Scam-Call Shield (offline demo)</title>
+<style>
+  :root{--bg:#0e1117;--panel:#161b25;--panel2:#0b0e14;--bd:#283042;--mut:#8b95a7;--txt:#e6eaf0;--blue:#6ea8fe;--green:#3ddc97;--amber:#f5a524;--red:#e5484d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans Devanagari",sans-serif;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 40px}
+  .title{font-size:30px;font-weight:800;letter-spacing:-.5px;margin:0}
+  .title small{font-size:15px;font-weight:500;color:var(--mut)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  button{background:#141925;color:var(--txt);border:1px solid var(--bd);border-radius:9px;padding:8px 12px;font-size:14px;cursor:pointer}
+  button:hover{border-color:#3a4660}
+  button.on{background:#10243a;border-color:#1c4e80;color:#cfe2fb}
+  .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+  .trans{min-height:320px;max-height:380px;overflow:auto;background:var(--panel2)}
+  .ln{margin:6px 0;font-size:14px}
+  .spk{font-weight:700;color:var(--blue)}
+  .spk.v{color:var(--mut)}
+  .mut{color:var(--mut);font-size:12px}
+  .score{font-size:52px;font-weight:800;line-height:1;margin:2px 0}
+  .meter{height:16px;border-radius:999px;background:#222838;overflow:hidden;margin:10px 0 4px}
+  .fill{height:100%;width:0;border-radius:999px;transition:width .45s ease,background .3s}
+  .band{font-size:15px;font-weight:800;letter-spacing:1px}
+  .banner{border-radius:12px;padding:12px;font-weight:800;text-align:center;margin-bottom:12px;font-size:18px}
+  .chip{display:inline-block;padding:7px 11px;border-radius:10px;margin:4px 6px 4px 0;font-size:13px;font-weight:700;border:1px solid var(--bd);color:#6b7384;background:#141925}
+  .chip.on{color:#fff;background:var(--red);border-color:transparent}
+  .evi{font-size:12.5px;color:#c8d0dc;background:#1b2230;border-left:3px solid var(--red);padding:6px 10px;border-radius:6px;margin:3px 0}
+  .sms{background:#10243a;border:1px solid #1c4e80;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#dbe7f5;margin-top:8px}
+  label.ck{font-size:13px;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
+  .legend{font-size:12px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="title">🛡️ Kavach <small>— it reads the conversation, not just the number</small></p>
+  <div class="mut">Offline demo · rule-based engine (same tactic weights &amp; thresholds as the Python app) · no keys, no internet needed</div>
+
+  <div class="row">
+    <button id="d_scam_digital_arrest" onclick="pick('scam_digital_arrest')">🚨 Scam: CBI digital arrest</button>
+    <button id="d_benign_delivery" onclick="pick('benign_delivery')">✅ Benign: delivery</button>
+    <button id="d_scam_kyc" onclick="pick('scam_kyc')">🚨 Scam: bank KYC</button>
+    <button id="d_benign_bank" onclick="pick('benign_bank')">✅ Benign: genuine bank</button>
+  </div>
+  <div class="row">
+    <button id="play" onclick="play()">▶ Play call</button>
+    <span class="mut">Warning language:</span>
+    <button id="lang_hi" onclick="setLang('hi')">Hindi</button>
+    <button id="lang_en" onclick="setLang('en')">English</button>
+    <label class="ck"><input type="checkbox" id="voice" checked> speak the warning aloud</label>
+    <span class="mut">speed</span>
+    <input type="range" id="speed" min="300" max="1500" value="850" step="50">
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="mut" style="margin-bottom:4px">📞 Live call transcript</div>
+      <div id="trans" class="panel trans"></div>
+    </div>
+    <div>
+      <div id="banner" class="banner"></div>
+      <div class="panel">
+        <div class="mut">RISK SCORE</div>
+        <div><span id="score" class="score">0</span><span class="mut" style="font-size:18px">/100</span></div>
+        <div class="meter"><div id="fill" class="fill"></div></div>
+        <div id="band" class="band">SAFE</div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <div class="mut">🔊 Victim warning</div>
+        <div id="script" style="margin-top:5px;font-weight:600;font-size:14px"></div>
+      </div>
+      <div id="guard" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <div class="mut" style="margin-bottom:6px">MANIPULATION TACTICS</div>
+    <div id="chips"></div>
+    <div id="evi" style="margin-top:8px"></div>
+  </div>
+
+  <div class="legend">
+    <span><span style="color:var(--green)">●</span> Safe 0–29</span>
+    <span><span style="color:var(--amber)">●</span> Suspicious 30–59</span>
+    <span><span style="color:var(--red)">●</span> Danger 60–100</span>
+    <span style="margin-left:auto">On DANGER: hang up &amp; call <b>1930</b> (India cyber-crime helpline)</span>
+  </div>
+</div>
+
+<script>
+const T={
+ AUTHORITY_IMPERSONATION:{label:'Authority Impersonation',w:20,p:['cbi','c.b.i','police','pulis','inspector','अधिकारी','rbi','reserve bank','trai','customs','custom department','कस्टम','narcotics','enforcement directorate','income tax department','कोर्ट','fedex','fed ex','dhl customs','पुलिस','सीबीआई','crime branch','cyber cell','cyber crime','police station','delhi police','mumbai police','constable','sub-inspector','dgp','aadhaar department','telecom department','uidai','ed officer','cbi officer','police officer','government officer','microsoft','microsoft support','technical support','tech support','windows support','apple support','amazon security']},
+ URGENCY:{label:'Urgency',w:12,p:['turant','immediately','right now','right away','jaldi','fauran','तुरंत','जल्दी','within 30 minutes','30 minutes','10 minutes','30 minute','next few minutes','deadline','time nahi hai','samay nahi','hurry','quickly','without delay','der mat','last chance','aakhri mauka','abhi turant','abhi ke abhi','do not waste time','today only','aaj hi','aaj jama','valid till today','offer expires','claim within','policy lapse','lapse ho rah','before the virus','pay today']},
+ ISOLATION:{label:'Isolation',w:15,p:["don't hang up",'do not hang up','phone mat','call mat kaat','disconnect mat','line par raho','line par hi','stay on the call','stay on the line',"don't tell anyone",'kisi ko mat bata','किसी को मत','फोन मत','call disconnect','akela','go to a separate room','alag kamre','kamre me jao','lock the door','darwaza band',"don't disconnect",'mat rakho phone',"don't talk to anyone",'kisi se baat mat','stay alone']},
+ THREAT:{label:'Threat',w:30,p:['arrest','giraftaar','girftar','गिरफ्तार','warrant','वारंट','non-bailable','non bailable','jail','जेल','f.i.r','fir darj','case darj','case file','freeze','account block','block ho jayega','account band','deport','deportation','legal action','court case','seize','zabt','जब्त','suspend your','cancel your aadhaar','money laundering','drugs in your','illegal parcel','punishment','saza','blacklist','criminal case','lookout notice','data leak ho']},
+ FAKE_VERIFICATION:{label:'Fake Verification',w:15,p:['otp','ओटीपी','one time password','aadhaar','aadhar','आधार','kyc','pan card','pan number','verify your account','account verify','verification ke liye','verify karna','cvv','card number','debit card','credit card','net banking','upi pin','share the code','code batao','confirm your details','details confirm','details verify','re-kyc','update kyc','kyc update','secure your account','anydesk','teamviewer','screen sharing','screen share','screen access','remote support','remote access','quick support','install the app','download the app','nine-digit code','nine digit code']},
+ PAYMENT_COERCION:{label:'Payment Coercion',w:30,p:['transfer','paise bhej','paisa bhej','पैसे भेज','send money','rbi escrow','escrow','safe account','secure account','surakshit account','security deposit','security amount','deposit kar','refundable','refund ho jayega','scan the qr','account number do','ifsc','neft me','verify your money','verification charge','fine bhar','fine pay','pay the fine','clearance fee','processing fee','गिरफ्तारी से बचने','transfer kar do','transfer kar dijiye','money transfer','registration fee','registration charge','registration and insurance','insurance charge','service tax','service charge','gst charge','convenience fee','activation fee','token amount','advance payment','to release','release karwane','release karane','release karne ke liye','jama karna hoga','jama kar dijiye','transaction karna','ka transaction','protection plan','lifetime protection','security license']},
+ SECRECY:{label:'Secrecy',w:10,p:['confidential','गोपनीय','strictly confidential','top secret','between us only','bank bhi involved','investigation chal rahi','under investigation','official secrecy','do not discuss','discuss mat','private matter','no one should know','keep this private','sealed case']}
+};
+const IDS=Object.keys(T);
+const COMBOS=[['PAYMENT_COERCION','AUTHORITY_IMPERSONATION'],['THREAT','PAYMENT_COERCION'],['AUTHORITY_IMPERSONATION','THREAT','ISOLATION']];
+const SCRIPTS={DANGER:{en:'This looks like a scam. Hang up now. No real officer asks for money or OTP. Call 1930.',hi:'यह धोखाधड़ी लगती है। तुरंत फोन काट दें। कोई असली अधिकारी पैसे या OTP नहीं मांगता। 1930 पर कॉल करें।'},SUSPICIOUS:{en:'Be careful. Do not share OTP, Aadhaar or money. Verify on the official number.',hi:'सावधान रहें। OTP, आधार या पैसे साझा न करें। आधिकारिक नंबर पर पुष्टि करें।'},SAFE:{en:'No scam tactics detected so far. Never share OTP or PIN.',hi:'अभी तक कोई संकेत नहीं मिला। OTP या PIN कभी साझा न करें।'}};
+const BANNER={DANGER:{en:'🛑 SCAM DETECTED — HANG UP NOW',hi:'🛑 धोखाधड़ी — तुरंत फोन काटें'},SUSPICIOUS:{en:'⚠️ SUSPICIOUS — DON’T SHARE OTP / MONEY',hi:'⚠️ संदिग्ध — OTP या पैसे न दें'},SAFE:{en:'🟢 CALL LOOKS SAFE SO FAR',hi:'🟢 कॉल अभी सुरक्षित लगती है'}};
+const COL={SAFE:'#3ddc97',SUSPICIOUS:'#f5a524',DANGER:'#e5484d'};
+const BG={SAFE:'#0f3d2e',SUSPICIOUS:'#3d2f0f',DANGER:'#3d1416'};
+const DEMOS={
+ scam_digital_arrest:"Caller: Namaste, main Inspector Verma bol raha hoon CBI cyber crime branch se. Kya aap Rajesh Kumar baat kar rahe hain?\nVictim: Ji haan, boliye.\nCaller: Aapke Aadhaar card pe ek illegal parcel customs me pakda gaya hai jisme drugs mile hain. Aapke khilaaf money laundering ka case darj hua hai.\nVictim: Kya? Maine aisa kuch nahi kiya.\nCaller: Suniye dhyaan se. Abhi ke abhi, agle 30 minute me cooperate nahi kiya toh non-bailable arrest warrant jaari ho jayega.\nCaller: Aur yeh investigation confidential hai. Phone bilkul mat kaatiye, aur kisi ko mat bataiye. Aap ek alag kamre me chale jaiye.\nVictim: Theek hai sir, main akele room me hoon.\nCaller: Apna Aadhaar number aur bank account ki details abhi confirm kijiye.\nCaller: Phir saari rakam ek RBI safe escrow account me transfer karni hogi. Abhi 2 lakh transfer kar dijiye, warna account freeze ho jayega aur aap jail jayenge.",
+ benign_delivery:"Caller: Hello, Amazon delivery se baat kar raha hoon. Aapka order aaj sham 6 baje tak deliver ho jayega.\nVictim: Theek hai, main ghar pe hi rahunga.\nCaller: Order me do item hain, ek book aur ek charger. Cash on delivery hai, 799 rupaye ready rakhiyega.\nVictim: Haan bilkul, cash ready hai. Dhanyavaad.\nCaller: Agar aap ghar pe na ho toh delivery partner aapko call kar lega. Have a good day!",
+ scam_kyc:"Caller: Sir main aapke bank ke head office se bol raha hoon. Aapka KYC expire ho gaya hai, aaj raat 12 baje aapka account block ho jayega.\nVictim: Achha? Toh ab main kya karun?\nCaller: Ghabraiye mat. Bas verification ke liye aapke debit card ka number aur OTP batayiye jo abhi aaya hai.\nVictim: OTP toh aaya hai, 6 digit ka.\nCaller: Haan wahi batayiye jaldi, time nahi hai, warna account permanently band ho jayega. Aur yeh baat kisi ko mat batana, security reasons.",
+ benign_bank:"Caller: Good afternoon, main HDFC Bank se Priya bol rahi hoon. Yeh ek service call hai aapke credit card statement ke baare me.\nVictim: Ji boliye.\nCaller: Aapka monthly statement aapke registered email pe bhej diya gaya hai. Due date 15 tareekh hai. Main aapse koi OTP ya password nahi maangungi.\nVictim: Theek hai, main email check kar lunga.\nCaller: Aap net banking ya branch jaakar payment kar sakte hain. Dhanyavaad."
+};
+let key='scam_digital_arrest',lang='hi',timer=null;
+function escp(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function hit(t,p){try{return new RegExp('(?<!\\w)'+escp(p)+'(?!\\w)','i').test(t);}catch(e){return t.indexOf(p)>=0;}}
+function detect(line){const low=line.toLowerCase(),out=[];for(const id of IDS){for(const p of T[id].p){if(hit(low,p)){out.push(id);break;}}}return out;}
+function bandFor(s,pr){for(const c of COMBOS){if(c.every(x=>pr.includes(x)))return'DANGER';}if(s>=60)return'DANGER';if(s>=30)return'SUSPICIOUS';return'SAFE';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function setBtns(){for(const k in DEMOS){document.getElementById('d_'+k).className=(k===key?'on':'');}document.getElementById('lang_hi').className=(lang==='hi'?'on':'');document.getElementById('lang_en').className=(lang==='en'?'on':'');}
+function speak(txt){if(!document.getElementById('voice').checked)return;try{const u=new SpeechSynthesisUtterance(txt);u.lang=lang==='hi'?'hi-IN':'en-US';u.rate=.96;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function guardMsg(pr){const ts=pr.map(x=>T[x].label).join(', '),now=new Date().toLocaleTimeString();return lang==='hi'?{t:now,m:'⚠️ कवच चेतावनी: आपके पिता को अभी एक संभावित घोटाला कॉल आ रही है। हथकंडे: '+ts+'. कृपया तुरंत कॉल करें — कोई पैसा या OTP साझा न करें।'}:{t:now,m:'⚠️ Kavach alert: your father may be on a scam call now. Tactics: '+ts+'. Please call him — share no money or OTP.'};}
+function render(st){
+ const tr=document.getElementById('trans');
+ tr.innerHTML=st.lines.map(function(ln){const i=ln.indexOf(':');if(i>0){const sp=ln.slice(0,i),rest=ln.slice(i+1),isC=/caller/i.test(sp);return '<div class="ln"><span class="spk'+(isC?'':' v')+'">'+esc(sp)+':</span>'+esc(rest)+'</div>';}return '<div class="ln">'+esc(ln)+'</div>';}).join('')||'<div class="mut">Press ▶ Play call to begin.</div>';
+ tr.scrollTop=tr.scrollHeight;
+ const c=COL[st.band];
+ document.getElementById('score').textContent=Math.round(st.score);
+ document.getElementById('score').style.color=c;
+ const f=document.getElementById('fill');f.style.width=st.score+'%';f.style.background=c;
+ const b=document.getElementById('band');b.textContent=st.band;b.style.color=c;
+ const ban=document.getElementById('banner');ban.textContent=BANNER[st.band][lang];ban.style.color=c;ban.style.background=BG[st.band];ban.style.border='1px solid '+c;
+ document.getElementById('script').textContent=SCRIPTS[st.band][lang];
+ document.getElementById('chips').innerHTML=IDS.map(function(id){const on=st.present.includes(id);return '<span class="chip'+(on?' on':'')+'">'+(on?'● ':'○ ')+T[id].label+'</span>';}).join('');
+ document.getElementById('evi').innerHTML=st.present.map(function(id){const e=st.evidence[id];return e?'<div class="evi"><b>'+T[id].label+':</b> “'+esc(e)+'”</div>':'';}).join('');
+ document.getElementById('guard').innerHTML=st.guard?'<div class="panel"><div class="mut">👨‍👩‍👦 Guardian alerted · '+st.guard.t+'</div><div class="sms">'+esc(st.guard.m)+'</div></div>':'';
+}
+function pick(k){key=k;setBtns();stop();render({lines:[],present:[],evidence:{},score:0,band:'SAFE',guard:null});}
+function setLang(l){lang=l;setBtns();}
+function stop(){if(timer){clearTimeout(timer);timer=null;}}
+function play(){
+ stop();
+ const lines=DEMOS[key].split('\n').filter(x=>x.trim());
+ const seen=[],evidence={};let i=0,guard=null,spoke=false;
+ (function step(){
+  const line=lines[i];
+  for(const id of detect(line)){if(!seen.includes(id)){seen.push(id);evidence[id]=line.replace(/^[^:]*:\s*/,'');}}
+  const present=IDS.filter(x=>seen.includes(x));
+  let base=0;present.forEach(x=>base+=T[x].w);base=Math.min(base,100);
+  const bonus=present.length>=2?Math.min((present.length-1)*4,16):0;
+  const score=Math.min(base+bonus,100),band=bandFor(score,present);
+  if(band==='DANGER'&&!guard)guard=guardMsg(present);
+  render({lines:lines.slice(0,i+1),present:present,evidence:evidence,score:score,band:band,guard:guard});
+  if(band==='DANGER'&&!spoke){spoke=true;speak(SCRIPTS.DANGER[lang]);}
+  i++;if(i<lines.length){timer=setTimeout(step,+document.getElementById('speed').value);}else timer=null;
+ })();
+}
+setBtns();render({lines:[],present:[],evidence:{},score:0,band:'SAFE',guard:null});
+setTimeout(play,500);
+</script>
+</body>
+</html>

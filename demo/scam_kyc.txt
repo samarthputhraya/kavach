@@ -1,0 +1,5 @@
+Caller: Sir main aapke bank ke head office se bol raha hoon. Aapka KYC expire ho gaya hai, aaj raat 12 baje aapka account block ho jayega.
+Victim: Achha? Toh ab main kya karun?
+Caller: Ghabraiye mat, main abhi update kar deta hoon. Bas verification ke liye aapke debit card ka number aur OTP batayiye jo abhi aapke phone pe aaya hai.
+Victim: OTP toh aaya hai, 6 digit ka.
+Caller: Haan wahi batayiye jaldi, time nahi hai, warna account permanently band ho jayega. Aur yeh baat kisi ko mat batayiye, security reasons hai.

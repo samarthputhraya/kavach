@@ -1,0 +1,5 @@
+Caller: Good afternoon, main HDFC Bank se Priya bol rahi hoon. Yeh ek service call hai aapke credit card statement ke baare me.
+Victim: Ji boliye.
+Caller: Aapka monthly statement generate ho gaya hai aur aapke registered email pe bhej diya gaya hai. Due date 15 tareekh hai. Main aapse koi OTP ya password nahi maangungi.
+Victim: Theek hai, main email check kar lunga. Dhanyavaad.
+Caller: Aap chahein toh net banking ya branch jaakar payment kar sakte hain. Have a nice day, dhanyavaad.
