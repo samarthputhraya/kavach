@@ -376,7 +376,7 @@ GROQ_API_KEY = _clean(os.getenv("GROQ_API_KEY"))
 GEMINI_API_KEY = _clean(os.getenv("GEMINI_API_KEY"))
 OPENAI_API_KEY = _clean(os.getenv("OPENAI_API_KEY"))
 
-GROQ_MODEL = _clean(os.getenv("GROQ_MODEL")) or "llama-3.3-70b-versatile"
+GROQ_MODEL = _clean(os.getenv("GROQ_MODEL")) or "openai/gpt-oss-120b"
 GEMINI_MODEL = _clean(os.getenv("GEMINI_MODEL")) or "gemini-2.5-flash"
 OPENAI_MODEL = _clean(os.getenv("OPENAI_MODEL")) or "gpt-4o-mini"
 SARVAM_STT_MODEL = _clean(os.getenv("SARVAM_STT_MODEL")) or "saaras:v3"
